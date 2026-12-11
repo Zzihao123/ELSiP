@@ -1,7 +1,6 @@
 #!/bin/bash
+set -e
 
-export LD_LIBRARY_PATH=/usr/local/cuda-12.2/lib64:/usr/local/cuda-12.2/extras/CUPTI/lib64:$LD_LIBRARY_PATH
-export HF_ENDPOINT=https://hf-mirror.com
 
 # Define variables for multi-modal training
 TASK="Eye_9tasks" #2, 7, 9
@@ -18,14 +17,15 @@ TASK_NAME="${TASK}_${MODE}"  # Multi-modal task name
 
 EXP_CODE="${TASK_NAME}_${MODEL_NAME}_${PX}_1061_v1"
 SPLIT_DIR="${TASK}_100"
-DATA_ROOT_DIR="/data/zzh/WSI_zzh/ELSiP/Dataset"
+DATA_ROOT_DIR="${ELSIP_DATA_ROOT:?Set ELSIP_DATA_ROOT to your local feature directory}"
+: "${ELSIP_PATCH_REFERENCE_H5:?Set ELSIP_PATCH_REFERENCE_H5 to your local patch metadata HDF5}"
 
 LR="1e-4" # 2e-4 or 5e-6
 ENHANCE="--enhance"
 # ENHANCE=""
 
 # Run the training script with GPU 3
-CUDA_VISIBLE_DEVICES=3 python main.py \
+CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-3}" python main.py \
     --drop_out 0.25 \
     --early_stopping \
     --lr $LR \
@@ -37,6 +37,7 @@ CUDA_VISIBLE_DEVICES=3 python main.py \
     --task "$TASK_NAME" \
     --model_type ${MODEL} \
     --log_data \
+    --metadata_csv "${ELSIP_METADATA_CSV:?Set ELSIP_METADATA_CSV to your local metadata CSV}" \
     --data_root_dir "$DATA_ROOT_DIR" \
     --split_dir "$SPLIT_DIR" \
     --embed_dim $DIM \

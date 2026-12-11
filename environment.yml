@@ -210,4 +210,3 @@ dependencies:
       - urllib3==2.5.0
       - wandb==0.21.1
       - widgetsnbextension==4.0.14
-prefix: /home/fuyu/miniconda3/envs/clam

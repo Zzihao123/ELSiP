@@ -18,7 +18,15 @@ parser.add_argument('--val_frac', type=float, default= 0.1,
 parser.add_argument('--test_frac', type=float, default= 0.1,
                     help='fraction of labels for test (default: 0.1)')
 
+parser.add_argument('--metadata_csv', default=os.environ.get('ELSIP_METADATA_CSV'),
+                    help='local metadata CSV for eyelid tasks (not distributed)')
 args = parser.parse_args()
+if args.task and args.task.startswith('Eye_'):
+    if not args.metadata_csv:
+        parser.error('eyelid tasks require --metadata_csv or ELSIP_METADATA_CSV')
+    args.metadata_csv = os.path.expanduser(args.metadata_csv)
+    if not os.path.isfile(args.metadata_csv):
+        parser.error('the supplied metadata CSV is not a file')
 
 if args.task == 'task_1_tumor_vs_normal':
     args.n_classes=2
@@ -32,7 +40,7 @@ if args.task == 'task_1_tumor_vs_normal':
     
 elif args.task == 'Eye_2tasks':
     args.n_classes=2
-    dataset = Generic_WSI_Classification_Dataset(csv_path = 'dataset_csv/tumor_eye_subset.csv',
+    dataset = Generic_WSI_Classification_Dataset(csv_path = args.metadata_csv,
                             shuffle = False, 
                             seed = args.seed, 
                             print_info = True,
@@ -42,7 +50,7 @@ elif args.task == 'Eye_2tasks':
 
 elif args.task == 'Eye_9tasks':
     args.n_classes=9
-    dataset = Generic_WSI_Classification_Dataset(csv_path = 'dataset_csv/tumor_eye_subset.csv',
+    dataset = Generic_WSI_Classification_Dataset(csv_path = args.metadata_csv,
                             shuffle = False, 
                             seed = args.seed, 
                             print_info = True,

@@ -1,5 +1,23 @@
+from functools import lru_cache
+import os
 import pickle
+
 import h5py
+
+
+def patch_reference_size():
+    """Read the original pipeline's shared level-0 patch size from local input."""
+    path = os.environ.get('ELSIP_PATCH_REFERENCE_H5')
+    if not path:
+        raise ValueError('Set ELSIP_PATCH_REFERENCE_H5 to a local HDF5 with coords.attrs["patch_size_level0"]')
+    return _read_patch_reference_size(os.path.abspath(os.path.expanduser(path)))
+
+
+@lru_cache(maxsize=8)
+def _read_patch_reference_size(path):
+    with h5py.File(path, 'r') as source:
+        return int(source['coords'].attrs['patch_size_level0'])
+
 
 def save_pkl(filename, save_object):
 	writer = open(filename,'wb')

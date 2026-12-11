@@ -1,0 +1,15 @@
+# Local study data and generated model outputs.
+/Dataset/*
+!/Dataset/.gitkeep
+/src/dataset_csv/
+/src/splits/
+/src/results/
+*.h5
+*.hdf5
+*.svs
+*.ndpi
+*.mrxs
+*.pt
+*.pth
+*.xlsx
+__pycache__/

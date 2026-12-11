@@ -1,7 +1,6 @@
- #!/bin/bash
+#!/bin/bash
+set -e
 
-export LD_LIBRARY_PATH=/usr/local/cuda-12.2/lib64:/usr/local/cuda-12.2/extras/CUPTI/lib64:$LD_LIBRARY_PATH
-export HF_ENDPOINT=https://hf-mirror.com
 
 TASK="Eye_9tasks"
 MODE="multimodal" 
@@ -15,18 +14,20 @@ TASK_NAME="${TASK}_${MODE}"
 EXP_CODE="${TASK_NAME}_${MODEL_NAME}_${PX}_1061_v1_s1"
 SAVE_EXP_CODE="${EXP_CODE}_cv" 
 SPLIT_DIR="splits/${TASK}_100"
-DATA_ROOT_DIR="/data/zzh/WSI_zzh/ELSiP/Dataset"
+DATA_ROOT_DIR="${ELSIP_DATA_ROOT:?Set ELSIP_DATA_ROOT to your local feature directory}"
+: "${ELSIP_PATCH_REFERENCE_H5:?Set ELSIP_PATCH_REFERENCE_H5 to your local patch metadata HDF5}"
 
 ENHANCE="--enhance"
 SPLIT="test"
 
-CUDA_VISIBLE_DEVICES=0 python eval.py \
+CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}" python eval.py \
     --k 10 \
     --models_exp_code "$EXP_CODE" \
     --save_exp_code "$SAVE_EXP_CODE" \
     --task "$TASK_NAME" \
     --model_type ${MODEL} \
     --results_dir results \
+    --metadata_csv "${ELSIP_METADATA_CSV:?Set ELSIP_METADATA_CSV to your local metadata CSV}" \
     --data_root_dir "$DATA_ROOT_DIR" \
     --splits_dir "$SPLIT_DIR" \
     --embed_dim $DIM \

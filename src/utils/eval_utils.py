@@ -10,6 +10,7 @@ import pdb
 import os
 import pandas as pd
 from utils.utils import *
+from utils.file_utils import patch_reference_size
 from utils.core_utils import Accuracy_Logger
 from sklearn.metrics import roc_auc_score, roc_curve, auc
 from sklearn.preprocessing import label_binarize
@@ -169,11 +170,7 @@ def summary_our(model, loader, args, enhance=False):
 
         # Pass data to model
         # logits, Y_prob, Y_hat, _, instance_dict = model(slide_features, patch_features, clinical_text)
-        import h5py
-        my_h5_path = "/data/zzh/WSI_zzh/trident/trident_processed_grandqc/20x_512px_0px_overlap/features_conch_v15/0_1.h5"
-        file = h5py.File(my_h5_path, 'r')
-
-        patch_size_lv0 = file['coords'].attrs['patch_size_level0']
+        patch_size_lv0 = patch_reference_size()
 
         # clinical_text stays as list, slide_coords and patch_coords are numpy arrays
 

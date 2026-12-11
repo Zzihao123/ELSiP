@@ -133,7 +133,15 @@ parser.add_argument('--bag_weight', type=float, default=0.7,
 parser.add_argument('--B', type=int, default=8, help='numbr of positive/negative patches to sample for clam')
 parser.add_argument('--workers', type=int, default=4, help='number of workers for dataloader')
 parser.add_argument('--enhance', action='store_true', default=False, help='enable enhance')
+parser.add_argument('--metadata_csv', default=os.environ.get('ELSIP_METADATA_CSV'),
+                    help='local metadata CSV for eyelid tasks (not distributed)')
 args = parser.parse_args()
+if args.task and args.task.startswith('Eye_'):
+    if not args.metadata_csv:
+        parser.error('eyelid tasks require --metadata_csv or ELSIP_METADATA_CSV')
+    args.metadata_csv = os.path.expanduser(args.metadata_csv)
+    if not os.path.isfile(args.metadata_csv):
+        parser.error('the supplied metadata CSV is not a file')
 device=torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 def seed_torch(seed=7):
@@ -190,7 +198,7 @@ if args.task == 'task_1_tumor_vs_normal':
 elif args.task == 'Eye_2tasks_multimodal':
     args.n_classes=2
     dataset = Generic_MultiModal_Dataset(
-        csv_path = 'dataset_csv/tumor_eye_subset.csv',
+        csv_path = args.metadata_csv,
         slide_data_dir = os.path.join(args.data_root_dir, 'slide_features_titan'),
         patch_data_dir = os.path.join(args.data_root_dir, 'features_conch_v15'),
         shuffle = False, 
@@ -203,7 +211,7 @@ elif args.task == 'Eye_2tasks_multimodal':
 elif args.task == 'Eye_9tasks_multimodal':
     args.n_classes=9
     dataset = Generic_MultiModal_Dataset(
-        csv_path = 'dataset_csv/tumor_eye_subset.csv',
+        csv_path = args.metadata_csv,
         slide_data_dir = os.path.join(args.data_root_dir, 'slide_features_titan'),
         patch_data_dir = os.path.join(args.data_root_dir, 'features_conch_v15'),
         shuffle = False, 

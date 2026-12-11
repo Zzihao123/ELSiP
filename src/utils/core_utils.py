@@ -1,6 +1,7 @@
 import numpy as np
 import torch
 from utils.utils import *
+from utils.file_utils import patch_reference_size
 import os
 from dataset_modules.dataset_generic import save_splits
 from models.model_mil import MIL_fc, MIL_fc_mc, MIL_Mean, MIL_Max, MIL_Attention
@@ -365,11 +366,7 @@ def train_loop(epoch, model, loader, optimizer, n_classes, writer = None, loss_f
 
         # Pass data to model
         # logits, Y_prob, Y_hat, _, instance_dict = model(slide_features, patch_features, clinical_text)
-        import h5py
-        my_h5_path = "/data/zzh/WSI_zzh/trident/trident_processed_grandqc/20x_512px_0px_overlap/features_conch_v15/0_1.h5"
-        file = h5py.File(my_h5_path, 'r')
-
-        patch_size_lv0 = file['coords'].attrs['patch_size_level0']
+        patch_size_lv0 = patch_reference_size()
         if enhance:
             logits, Y_prob, Y_hat, _, instance_dict = model(
                 slide_features, 
@@ -433,10 +430,7 @@ def train_loop_clam_our(epoch, model, loader, optimizer, n_classes, bag_weight, 
         patch_features = patch_features.to(device)
         label = label.to(device)
         patch_coords = torch.from_numpy(patch_coords).to(device)
-        import h5py
-        my_h5_path = "/data/zzh/WSI_zzh/trident/trident_processed_grandqc/20x_512px_0px_overlap/features_conch_v15/0_1.h5"
-        file = h5py.File(my_h5_path, 'r')
-        patch_size_lv0 = file['coords'].attrs['patch_size_level0']
+        patch_size_lv0 = patch_reference_size()
         # Pass data to model
 
         if enhance:
@@ -685,10 +679,7 @@ def validate_clam_our(cur, epoch, model, loader, n_classes, early_stopping = Non
             patch_features = patch_features.to(device)
             label = label.to(device)
             patch_coords = torch.from_numpy(patch_coords).to(device)
-            import h5py
-            my_h5_path = "/data/zzh/WSI_zzh/trident/trident_processed_grandqc/20x_512px_0px_overlap/features_conch_v15/0_1.h5"
-            file = h5py.File(my_h5_path, 'r')
-            patch_size_lv0 = file['coords'].attrs['patch_size_level0']
+            patch_size_lv0 = patch_reference_size()
             # Pass data to model
 
             if enhance:
@@ -854,11 +845,7 @@ def summary_our(model, loader, n_classes, enhance=False):
 
         # Pass data to model
         # logits, Y_prob, Y_hat, _, instance_dict = model(slide_features, patch_features, clinical_text)
-        import h5py
-        my_h5_path = "/data/zzh/WSI_zzh/trident/trident_processed_grandqc/20x_512px_0px_overlap/features_conch_v15/0_1.h5"
-        file = h5py.File(my_h5_path, 'r')
-
-        patch_size_lv0 = file['coords'].attrs['patch_size_level0']
+        patch_size_lv0 = patch_reference_size()
 
         # clinical_text stays as list, slide_coords and patch_coords are numpy arrays
 

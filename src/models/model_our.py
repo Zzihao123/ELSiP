@@ -96,16 +96,9 @@ def monitor_gradients(model, step):
 
 class ClinicalTextEncoder(nn.Module):
     """Clinical text encoder using CLIP pretrained text encoder"""
-    def __init__(self, clip_path="/data/zzh/WSI_zzh/CLAM/clip-vit-large-patch14.bin", embed_dim=512):
+    def __init__(self, embed_dim=512):
         super().__init__()
         self.embed_dim = embed_dim
-        
-        # print(f"Attempting to load CLIP model from: {clip_path}")
-        
-        import os
-        if not os.path.exists(clip_path):
-            print(f"Error: CLIP model file not found at {clip_path}")
-            raise FileNotFoundError(f"CLIP model file not found at {clip_path}")
         
         self.tokenizer = CLIPTokenizer.from_pretrained(
             "openai/clip-vit-large-patch14",
